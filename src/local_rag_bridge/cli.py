@@ -94,19 +94,24 @@ def config(init_path, print_cfg, config_path):
 
 @main.command()
 @click.option("--config", "config_path", type=click.Path(exists=True), default=None)
-@click.option("--llm", "show_llm", is_flag=True, help="Show LLM models only.")
-@click.option("--embed", "show_embed", is_flag=True, help="Show embedding models only.")
+@click.option("--llm", "show_llm", is_flag=True, help="Include LLM models in output.")
+@click.option("--embed", "show_embed", is_flag=True, help="Include embedding models in output.")
 def models(config_path, show_llm, show_embed):
-    """List models exposed by the configured backends."""
+    """List models exposed by the configured backends.
+
+    By default both LLM and embedding models are shown. Pass --llm or --embed
+    to include only the selected sections (both flags may be combined).
+    """
     import asyncio
     from .backends import make_backend
     from .embeddings import make_embedding
 
     cfg = BridgeConfig.from_yaml(config_path) if config_path else BridgeConfig()
+    show_any = show_llm or show_embed
 
     async def go():
         out = {}
-        if not show_embed:
+        if show_llm or not show_any:
             llm = make_backend(cfg.llm.backend, cfg.llm.base_url, cfg.llm.default_model)
             try:
                 out["llm"] = [m.id for m in await llm.list_models()]
@@ -116,7 +121,7 @@ def models(config_path, show_llm, show_embed):
                 close = getattr(llm, "aclose", None)
                 if callable(close):
                     await close()
-        if not show_llm:
+        if show_embed or not show_any:
             embed = make_embedding(cfg.embedding.backend, cfg.embedding.default_model, cfg.embedding.base_url)
             try:
                 out["embedding"] = await embed.list_models()
