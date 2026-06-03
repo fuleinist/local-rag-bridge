@@ -37,7 +37,12 @@ async def embeddings(body: EmbeddingRequest, request: Request):
     for i, v in enumerate(vecs):
         data.append({"object": "embedding", "embedding": v, "index": i})
 
-    usage = {"prompt_tokens": sum(len(t.split()) for t in texts), "total_tokens": sum(len(t.split()) for t in texts)}
+    # Rough char-based token estimate: ~4 chars per token is the standard
+    # approximation for English; for whitespace-delimited scripts (CJK, Thai)
+    # it is much closer to reality than `text.split()`, which under-counts to 1
+    # for any whitespace-free input. Not exact, but stable across scripts.
+    total_tokens = sum(max(1, len(t) // 4) for t in texts)
+    usage = {"prompt_tokens": total_tokens, "total_tokens": total_tokens}
     return JSONResponse(
         {
             "object": "list",
