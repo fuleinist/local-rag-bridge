@@ -8,6 +8,7 @@ from typing import Optional
 
 import click
 import uvicorn
+import yaml
 from rich.console import Console
 
 from . import __version__
@@ -89,7 +90,7 @@ def config(init_path, print_cfg, config_path):
     if print_cfg:
         click.echo(cfg.model_dump_json(indent=2))
     else:
-        click.echo(cfg.model_dump_json(indent=2))
+        click.echo(yaml.safe_dump(cfg.model_dump(), sort_keys=False))
 
 
 @main.command()
