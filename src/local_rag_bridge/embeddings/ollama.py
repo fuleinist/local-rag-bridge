@@ -21,6 +21,16 @@ class OllamaEmbeddings(EmbeddingProvider):
             self._client = httpx.Client(timeout=self.timeout)
         return self._client
 
+    def close(self) -> None:
+        """Close the underlying HTTP client. Idempotent.
+
+        Called by the FastAPI lifespan handler at shutdown. Safe to call
+        when no request has been made yet (``_client`` is still ``None``)
+        or when the client is already closed.
+        """
+        if self._client is not None and not self._client.is_closed:
+            self._client.close()
+
     def embed(self, texts: list[str], model: Optional[str] = None) -> list[list[float]]:
         model = model or self.default_model
         client = self._ensure_client()
