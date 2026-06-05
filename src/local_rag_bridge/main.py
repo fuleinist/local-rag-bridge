@@ -38,6 +38,18 @@ def create_app(config: BridgeConfig | None = None) -> FastAPI:
             close = getattr(app.state.llm, "aclose", None)
             if callable(close):
                 await close()
+            # Also close the embedding provider if it exposes a close/aclose
+            # hook. OllamaEmbeddings holds a sync httpx.Client that should
+            # be released on shutdown; in-process providers (sentence-
+            # transformers, fastembed) have no resources to release and
+            # simply do not implement close.
+            embed_close = getattr(app.state.embedding, "aclose", None) or getattr(
+                app.state.embedding, "close", None
+            )
+            if callable(embed_close):
+                result = embed_close()
+                if hasattr(result, "__await__"):
+                    await result
 
     app = FastAPI(
         title="Local RAG Bridge",
