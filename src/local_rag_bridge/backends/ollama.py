@@ -71,7 +71,7 @@ class OllamaBackend(LLMBackend):
             "model": model,
             "messages": [m.__dict__ for m in messages],
             "stream": False,
-            "options": {"temperature": temperature},
+            "options": {"temperature": temperature, "top_p": kwargs.get("top_p", 1.0)},
         }
         if max_tokens is not None:
             payload["options"]["num_predict"] = max_tokens
@@ -112,7 +112,7 @@ class OllamaBackend(LLMBackend):
             "model": model,
             "messages": [m.__dict__ for m in messages],
             "stream": True,
-            "options": {"temperature": temperature},
+            "options": {"temperature": temperature, "top_p": kwargs.get("top_p", 1.0)},
         }
         if max_tokens is not None:
             payload["options"]["num_predict"] = max_tokens

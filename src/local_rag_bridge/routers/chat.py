@@ -94,6 +94,7 @@ async def chat_completions(body: ChatRequest, request: Request):
                     model=body.model,
                     temperature=body.temperature,
                     max_tokens=body.max_tokens,
+                    top_p=body.top_p,
                 ):
                     data = _to_openai_chunk(chunk, body.model)
                     yield f"data: {json.dumps(data)}\n\n"
@@ -110,6 +111,7 @@ async def chat_completions(body: ChatRequest, request: Request):
             model=body.model,
             temperature=body.temperature,
             max_tokens=body.max_tokens,
+            top_p=body.top_p,
         )
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Backend error: {e}") from e
