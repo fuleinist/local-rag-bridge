@@ -128,6 +128,10 @@ def models(config_path, show_llm, show_embed):
                 out["embedding"] = await embed.list_models()
             except Exception as e:
                 out["embedding"] = [f"error: {e}"]
+            finally:
+                close = getattr(embed, "close", None)
+                if callable(close):
+                    close()
         return out
 
     out = asyncio.run(go())
