@@ -12,7 +12,9 @@ import yaml
 from rich.console import Console
 
 from . import __version__
+from .backends import make_backend
 from .config import BridgeConfig, write_default_config
+from .embeddings import make_embedding
 
 
 console = Console()
@@ -104,8 +106,6 @@ def models(config_path, show_llm, show_embed):
     to include only the selected sections (both flags may be combined).
     """
     import asyncio
-    from .backends import make_backend
-    from .embeddings import make_embedding
 
     cfg = BridgeConfig.from_yaml(config_path) if config_path else BridgeConfig()
     show_any = show_llm or show_embed

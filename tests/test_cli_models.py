@@ -62,7 +62,7 @@ def test_models_embed_close_called():
     mock_embed.list_models.return_value = ["model-a"]
     mock_embed.close.return_value = None
 
-    with patch("local_rag_bridge.embeddings.make_embedding", return_value=mock_embed):
+    with patch("local_rag_bridge.cli.make_embedding", return_value=mock_embed):
         runner = CliRunner()
         result = runner.invoke(models, ["--embed"])
 
@@ -76,7 +76,7 @@ def test_models_llm_aclose_called():
     mock_llm.list_models.return_value = []
     mock_llm.aclose = AsyncMock()
 
-    with patch("local_rag_bridge.backends.make_backend", return_value=mock_llm):
+    with patch("local_rag_bridge.cli.make_backend", return_value=mock_llm):
         runner = CliRunner()
         result = runner.invoke(models, ["--llm"])
 
