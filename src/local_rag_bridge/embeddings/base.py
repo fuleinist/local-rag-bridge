@@ -22,3 +22,8 @@ class EmbeddingProvider(ABC):
 
     @abstractmethod
     async def list_models(self) -> list[str]: ...
+
+    async def aclose(self) -> None:
+        """Subclass may override to release resources (e.g. HTTP clients)."""
+        pass
+

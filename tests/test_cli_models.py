@@ -54,20 +54,20 @@ def test_models_both_flags_shows_both():
 
 
 def test_models_embed_close_called():
-    """The embed provider's close() must be called after list_models to avoid HTTP client leaks.
+    """The embed provider's aclose() must be called after list_models to avoid HTTP client leaks.
 
     Regression for https://github.com/fuleinist/local-rag-bridge/issues/3 (Bug 2).
     """
     mock_embed = MagicMock()
-    mock_embed.list_models.return_value = ["model-a"]
-    mock_embed.close.return_value = None
+    mock_embed.list_models = AsyncMock(return_value=["model-a"])
+    mock_embed.aclose = AsyncMock()
 
     with patch("local_rag_bridge.cli.make_embedding", return_value=mock_embed):
         runner = CliRunner()
         result = runner.invoke(models, ["--embed"])
 
     assert result.exit_code == 0, result.output
-    mock_embed.close.assert_called_once()
+    mock_embed.aclose.assert_called_once()
 
 
 def test_models_llm_aclose_called():
