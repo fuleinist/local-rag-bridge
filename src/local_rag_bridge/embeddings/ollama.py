@@ -59,3 +59,7 @@ class OllamaEmbeddings(EmbeddingProvider):
                 return [m["name"] for m in data.get("models", []) if m.get("name")]
         except Exception:
             return []
+
+    async def aclose(self) -> None:
+        if self._client is not None and not self._client.is_closed:
+            self._client.close()
