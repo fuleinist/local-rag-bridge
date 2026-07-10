@@ -28,6 +28,12 @@ curl http://localhost:8000/v1/embeddings \
 curl http://localhost:8000/v1/models
 ```
 
+Filter by model type (mirrors `lrb models --llm` / `--embed`):
+```bash
+curl http://localhost:8000/v1/models?type=llm     # only LLM backend models
+curl http://localhost:8000/v1/models?type=embed   # only embedding provider models
+```
+
 ## LangChain / LlamaIndex
 
 ```python
